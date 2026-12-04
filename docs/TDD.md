@@ -68,11 +68,11 @@ O iniciador usa variáveis do Windows para não depender do nome do usuário:
 
 | Recurso | Caminho esperado |
 |---|---|
-| Raiz dos mundos | `%APPDATA%\Hytale\UserData\Saves` |
-| Java | `%APPDATA%\Hytale\install\release\package\jre\latest\bin\java.exe` |
-| Servidor | `%APPDATA%\Hytale\install\release\package\game\latest\Server\HytaleServer.jar` |
-| Assets | `%APPDATA%\Hytale\install\release\package\game\latest\Assets.zip` |
-| Mods globais | `%APPDATA%\Hytale\UserData\Mods` |
+| Raiz dos mundos | `<instalação>\UserData\Saves` ou `<instalação>\data\pre-release\Saves` |
+| Java | `<instalação>\install\release\package\jre\latest\bin\java.exe` |
+| Servidor | `<instalação>\install\release\package\game\latest\Server\HytaleServer.jar` |
+| Assets | `<instalação>\install\release\package\game\latest\Assets.zip` |
+| Mods globais | Pasta `Mods` dentro da raiz de dados detectada |
 | Playit.gg | `%LOCALAPPDATA%\PlayitGG\playit-windows-x86_64-signed.exe` |
 | Cópia local de recuperação | `tools\playit-windows-x86_64-signed.exe` |
 
@@ -147,7 +147,7 @@ Confirmar que o agente em uso é o `1.0.12` no caminho documentado. Encerrar ins
 
 ### O mundo não aparece no seletor
 
-Confirmar que ele está diretamente dentro de `%APPDATA%\Hytale\UserData\Saves` e contém `config.json`. Pressionar **Atualizar lista de mundos** para refazer a descoberta.
+Confirmar que ele está diretamente dentro da pasta de saves detectada e contém `config.json`. Pressionar **Atualizar lista de mundos** para refazer a descoberta. Se a instalação foi movida, usar **Localizar pasta** ou **Buscar nos discos**.
 
 ### Java, servidor ou `Assets.zip` não encontrado
 
@@ -228,6 +228,9 @@ Evitar finalizar o Java à força, desligar o computador durante salvamento ou a
 | T25 | Servidor externo detectado | Indicador mostra origem externa e encerramento exige confirmação |
 | T26 | Instalador executado sem SDK .NET | Aplicação autocontida é instalada e abre normalmente |
 | T27 | Nova versão instalada sobre a anterior | Binários são atualizados e as configurações locais são preservadas |
+| T28 | Hytale movido para `D:\Games\Hytale` | Busca rápida encontra a instalação sem varrer o disco recursivamente |
+| T29 | Instalação fora dos caminhos conhecidos | Seletor de pasta valida a estrutura e salva o novo local |
+| T30 | Aplicativo reaberto após selecionar outra instalação | Binários, mundos e mods usam o caminho persistido |
 
 O teste externo validado teve entrada bem-sucedida do jogador remoto `GleamingFjord808` e entrada local de `Saga`, com o firewall reativado.
 

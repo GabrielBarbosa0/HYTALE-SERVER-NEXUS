@@ -5,6 +5,7 @@ public sealed class AppSettings
     private static string AppData => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
     private static string LocalAppData => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
+    public string HytaleInstallationPath { get; set; } = Path.Combine(AppData, "Hytale");
     public string SavesRootPath { get; set; } = Path.Combine(AppData, "Hytale", "UserData", "Saves");
     public string WorldPath { get; set; } = string.Empty;
     public string JavaPath { get; set; } = Path.Combine(AppData, "Hytale", "install", "release", "package", "jre", "latest", "bin", "java.exe");

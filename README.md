@@ -18,6 +18,7 @@ O MVP atual oferece:
 - início conjunto do Hytale e Playit.gg;
 - controle independente para ligar ou desligar somente o túnel, inclusive com o servidor já ativo;
 - descoberta automática e seleção dos mundos válidos na pasta de saves;
+- detecção leve da instalação do Hytale em outros discos e seleção manual da pasta;
 - título dinâmico com o nome do mundo selecionado;
 - encerramento seguro do servidor pelo comando `/stop`;
 - endereço público com cópia para a área de transferência;
@@ -38,7 +39,7 @@ O MVP atual oferece:
 
 ## Primeiro uso em outro computador
 
-1. Instale o Hytale pelo launcher oficial e tenha pelo menos um save com `config.json`.
+1. Instale o Hytale pelo launcher oficial e tenha pelo menos um save com `config.json`. Se o jogo estiver fora do local padrão, use **Localizar pasta** ou **Buscar nos discos** no painel.
 2. Baixe a versão mais recente em [Releases](https://github.com/GabrielBarbosa0/HYTALE-SERVER-NEXUS/releases) e execute `HTServer-Nexus-Setup-x.y.z.exe`.
 3. No painel, use **Baixar Playit** e depois **Vincular agente**. Entre na sua própria conta e crie um túnel UDP para `127.0.0.1:5520`.
 4. Copie o endereço público desse túnel para **Configuração > Endereço público** e salve.
@@ -67,7 +68,7 @@ O firewall do Windows deve permanecer ativado. O iniciador reconhece quando o Pl
 ## Pré-requisitos
 
 - Hytale instalado pelo launcher oficial.
-- Um ou mais mundos com `config.json` em `%APPDATA%\Hytale\UserData\Saves`.
+- Um ou mais mundos com `config.json` na pasta de dados da instalação. O Nexus reconhece tanto `UserData\Saves` quanto `data\pre-release\Saves`.
 - Agente Playit.gg em `%LOCALAPPDATA%\PlayitGG\playit-windows-x86_64-signed.exe`.
 - Cópia local de recuperação em `tools\playit-windows-x86_64-signed.exe` (ignorada pelo Git).
 - Túnel Playit.gg configurado para encaminhar o endereço público à porta local UDP `5520`.
@@ -84,10 +85,10 @@ Os arquivos `.bat` foram mantidos somente em `scripts/bootstrap/` como ferrament
 Para compilar o instalador localmente, instale o SDK .NET 10 e o Inno Setup 6 e execute:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.1.0
+powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.2.0
 ```
 
-O executável será criado em `artifacts\installer`. Tags no formato `v1.1.0` também acionam o workflow de release do GitHub, que compila e publica o instalador automaticamente.
+O executável será criado em `artifacts\installer`. Tags no formato `v1.2.0` também acionam o workflow de release do GitHub, que compila e publica o instalador automaticamente.
 
 Enquanto o projeto não possuir um certificado de assinatura de código, o Windows pode exibir o aviso de editor desconhecido. O arquivo deve ser obtido somente desta página oficial de Releases.
 

@@ -20,7 +20,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        ViewModel = new MainViewModel(new SettingsService(), new ServerProcessService(), new WorldDiscoveryService(), DispatcherQueue);
+        ViewModel = new MainViewModel(new SettingsService(), new ServerProcessService(), new WorldDiscoveryService(), new HytaleInstallationService(), DispatcherQueue);
         Root.DataContext = ViewModel;
 
         ExtendsContentIntoTitleBar = true;
@@ -77,5 +77,18 @@ public sealed partial class MainWindow : Window
 
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)
             await ViewModel.ForceStopServerAsync();
+    }
+
+    private async void LocateHytaleInstallation_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FolderPicker
+        {
+            SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.ComputerFolder
+        };
+        picker.FileTypeFilter.Add("*");
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
+
+        var folder = await picker.PickSingleFolderAsync();
+        if (folder is not null) await ViewModel.SelectHytaleInstallationAsync(folder.Path);
     }
 }

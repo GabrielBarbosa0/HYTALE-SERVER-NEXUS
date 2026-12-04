@@ -9,7 +9,7 @@
     <Title>HTServer Nexus</Title>
     <Description>Central de gerenciamento de servidores Hytale</Description>
     <Company>Gabriel Barbosa</Company>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\HytaleServerManager.ico</ApplicationIcon>
     <Platforms>x64</Platforms>

@@ -23,6 +23,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settingsService;
     private readonly ServerProcessService _processService;
     private readonly WorldDiscoveryService _worldDiscoveryService;
+    private readonly HytaleInstallationService _hytaleInstallationService;
     private readonly DispatcherQueue _dispatcher;
     private readonly HashSet<string> _players = new(StringComparer.OrdinalIgnoreCase);
     private bool _serverRunning;
@@ -46,11 +47,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private string _activeWorldName = "Nenhum";
     private string _worldSelectionHint = "Escolha o mundo que será iniciado.";
 
-    public MainViewModel(SettingsService settingsService, ServerProcessService processService, WorldDiscoveryService worldDiscoveryService, DispatcherQueue dispatcher)
+    public MainViewModel(SettingsService settingsService, ServerProcessService processService, WorldDiscoveryService worldDiscoveryService, HytaleInstallationService hytaleInstallationService, DispatcherQueue dispatcher)
     {
         _settingsService = settingsService;
         _processService = processService;
         _worldDiscoveryService = worldDiscoveryService;
+        _hytaleInstallationService = hytaleInstallationService;
         _dispatcher = dispatcher;
         _processService.LogReceived += OnLogReceived;
 
@@ -73,6 +75,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OpenPlayitDashboardCommand = new RelayCommand(() => ExecuteSafely(() => ServerProcessService.OpenUrl("https://playit.gg/account/agents")));
         StartPlayitSetupCommand = new RelayCommand(StartPlayitSetup);
         ReloadWorldsCommand = new RelayCommand(LoadWorlds);
+        DetectHytaleInstallationCommand = new AsyncRelayCommand(DetectHytaleInstallationAsync);
     }
 
     public AppSettings Settings { get; private set; } = new();
@@ -99,6 +102,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public ICommand OpenPlayitDashboardCommand { get; }
     public ICommand StartPlayitSetupCommand { get; }
     public ICommand ReloadWorldsCommand { get; }
+    public ICommand DetectHytaleInstallationCommand { get; }
 
     public bool ServerRunning { get => _serverRunning; private set => SetProperty(ref _serverRunning, value); }
     public bool TunnelRunning { get => _tunnelRunning; private set => SetProperty(ref _tunnelRunning, value); }
@@ -142,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public string SelectedWorldPath => SelectedWorld?.Path ?? "Nenhum mundo válido foi encontrado";
     public string WorldCountText => Worlds.Count == 1 ? "1 mundo encontrado" : $"{Worlds.Count} mundos encontrados";
     public bool CanSelectWorld => !ServerRunning;
+    public bool CanChangeInstallation => !ServerRunning;
     public bool CanUseConsole => _processService.CanSendServerCommands;
     public bool CanStartServer => !ServerRunning;
     public bool CanStartTunnel => !TunnelRunning && IsPlayitInstalled;
@@ -160,6 +165,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool IsPlayitLinked => File.Exists(PlayitConfigPath);
     public bool IsHytaleAuthenticated => _hytaleAuthConfirmed || (SelectedWorld is not null && File.Exists(Path.Combine(SelectedWorld.Path, "auth.enc")));
     public string HytaleInstallStatus => IsHytaleInstalled ? "Hytale pronto" : "Instalação do Hytale não encontrada";
+    public string HytaleInstallationPathText => IsHytaleInstalled ? Settings.HytaleInstallationPath : "Nenhuma instalação válida selecionada";
     public string PlayitInstallStatus => IsPlayitInstalled ? "Agente Playit instalado" : "Agente Playit não instalado";
     public string PlayitLinkStatus => IsPlayitLinked ? "Agente vinculado neste computador" : "Vinculação do Playit pendente";
     public string HytaleAuthStatus => IsHytaleAuthenticated ? "Servidor Hytale autorizado" : "Autorização Hytale pendente";
@@ -175,10 +181,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         Settings = await _settingsService.LoadAsync();
+        await ResolveHytaleInstallationAsync();
         InitialMemoryText = Settings.InitialMemoryMb.ToString();
         MaximumMemoryText = Settings.MaximumMemoryMb.ToString();
         OnPropertyChanged(nameof(Settings));
         LoadWorlds();
+        await _settingsService.SaveAsync(Settings);
         _initialized = true;
         AddLog("Interface iniciada. Selecione um mundo para controlar o servidor.");
         await RefreshAsync();
@@ -208,6 +216,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ServerStatusBrush));
         OnPropertyChanged(nameof(TunnelStatusBrush));
         OnPropertyChanged(nameof(CanSelectWorld));
+        OnPropertyChanged(nameof(CanChangeInstallation));
         OnPropertyChanged(nameof(CanUseConsole));
         OnPropertyChanged(nameof(CanStartServer));
         OnPropertyChanged(nameof(CanStartTunnel));
@@ -401,6 +410,77 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public async Task SelectHytaleInstallationAsync(string selectedPath)
+    {
+        if (ServerRunning)
+        {
+            Notice = "Encerre o servidor antes de trocar a instalação";
+            return;
+        }
+
+        var installation = _hytaleInstallationService.Resolve(selectedPath);
+        if (installation is null)
+        {
+            Notice = "A pasta selecionada não contém uma instalação válida do Hytale";
+            AddLog($"Instalação não reconhecida em: {selectedPath}");
+            return;
+        }
+
+        await ApplyHytaleInstallationAsync(installation, "Instalação do Hytale atualizada");
+    }
+
+    private async Task DetectHytaleInstallationAsync()
+    {
+        if (ServerRunning)
+        {
+            Notice = "Encerre o servidor antes de procurar outra instalação";
+            return;
+        }
+
+        Notice = "Procurando instalação do Hytale...";
+        var installation = _hytaleInstallationService.FindInstallation(Settings.HytaleInstallationPath);
+        if (installation is null)
+        {
+            Notice = "Instalação não encontrada; use Localizar pasta";
+            AddLog("A busca rápida não encontrou o Hytale. Selecione a pasta manualmente.");
+            return;
+        }
+
+        await ApplyHytaleInstallationAsync(installation, "Instalação do Hytale detectada");
+    }
+
+    private async Task ResolveHytaleInstallationAsync()
+    {
+        var configured = _hytaleInstallationService.Resolve(Settings.HytaleInstallationPath);
+        configured ??= _hytaleInstallationService.Resolve(Settings.JavaPath);
+        if (configured is not null)
+        {
+            HytaleInstallationService.Apply(Settings, configured);
+            await _settingsService.SaveAsync(Settings);
+            return;
+        }
+
+        if (IsHytaleInstalled) return;
+
+        var installation = _hytaleInstallationService.FindInstallation(Settings.HytaleInstallationPath);
+        if (installation is null) return;
+
+        HytaleInstallationService.Apply(Settings, installation);
+        await _settingsService.SaveAsync(Settings);
+    }
+
+    private async Task ApplyHytaleInstallationAsync(HytaleInstallation installation, string successMessage)
+    {
+        HytaleInstallationService.Apply(Settings, installation);
+        await _settingsService.SaveAsync(Settings);
+        OnPropertyChanged(nameof(Settings));
+        OnPropertyChanged(nameof(HytaleInstallationPathText));
+        LoadWorlds();
+        RefreshSetupStatus();
+        Notice = successMessage;
+        AddLog($"Hytale configurado em: {installation.RootPath}");
+    }
+
     private void ApplyMemorySettings()
     {
         if (!int.TryParse(InitialMemoryText, out var initial) || !int.TryParse(MaximumMemoryText, out var maximum))
@@ -512,6 +592,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsPlayitLinked));
         OnPropertyChanged(nameof(IsHytaleAuthenticated));
         OnPropertyChanged(nameof(HytaleInstallStatus));
+        OnPropertyChanged(nameof(HytaleInstallationPathText));
         OnPropertyChanged(nameof(PlayitInstallStatus));
         OnPropertyChanged(nameof(PlayitLinkStatus));
         OnPropertyChanged(nameof(HytaleAuthStatus));

@@ -27,14 +27,15 @@ O ícone multipropósito em `Assets/HytaleServerManager.ico` é incorporado ao e
 ## Fluxo de inicialização
 
 1. Carrega `%LOCALAPPDATA%\HytaleServerManager\settings.json` ou cria padrões em memória.
-2. Procura subpastas com `config.json` em `%APPDATA%\Hytale\UserData\Saves` e monta o seletor de mundos.
-3. Restaura o último mundo selecionado; se ele não existir, escolhe o primeiro save válido encontrado.
-4. Descobre processos existentes do Java e Playit.gg.
-5. Atualiza status, porta e métricas a cada segundo.
-6. Ao iniciar, valida o mundo selecionado, Java, JAR, assets, Playit.gg e limites de memória.
-7. Abre o túnel se necessário.
-8. Executa o Hytale sem janela de CMD, capturando stdout e stderr.
-9. Encaminha as linhas para o console visual e identifica entrada/saída de jogadores.
+2. Resolve a instalação configurada, procura caminhos comuns em todos os discos quando necessário e permite seleção manual da pasta.
+3. Procura subpastas com `config.json` na raiz de dados detectada e monta o seletor de mundos.
+4. Restaura o último mundo selecionado; se ele não existir, escolhe o primeiro save válido encontrado.
+5. Descobre processos existentes do Java e Playit.gg.
+6. Atualiza status, porta e métricas a cada segundo.
+7. Ao iniciar, valida o mundo selecionado, Java, JAR, assets, Playit.gg e limites de memória.
+8. Abre o túnel se necessário.
+9. Executa o Hytale sem janela de CMD, capturando stdout e stderr.
+10. Encaminha as linhas para o console visual e identifica entrada/saída de jogadores.
 
 O seletor é desabilitado enquanto o servidor está ligado. A escolha é persistida automaticamente em `settings.json`, e o nome exibido no topo acompanha o mundo atual.
 
@@ -116,10 +117,10 @@ dotnet publish src/HytaleServerManager/HytaleServerManager.csproj `
 Para gerar o instalador completo, com Inno Setup 6 instalado:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.1.0
+powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.2.0
 ```
 
-O resultado fica em `artifacts\installer\HTServer-Nexus-Setup-1.1.0.exe`. O workflow `.github/workflows/release.yml` repete esse processo em tags `v*` e anexa o executável à Release correspondente.
+O resultado fica em `artifacts\installer\HTServer-Nexus-Setup-1.2.0.exe`. O workflow `.github/workflows/release.yml` repete esse processo em tags `v*` e anexa o executável à Release correspondente.
 
 ## Próximas etapas
 
