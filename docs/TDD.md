@@ -173,7 +173,9 @@ Usar o comando de autenticação indicado pelo próprio console, concluir a conf
 
 ### Mods incompatíveis
 
-Revisar os avisos no console. Mods desativados pela configuração não são necessariamente uma falha. Se o servidor cair durante o carregamento, testar apenas depois de fazer backup e identificar o mod mencionado no final do log.
+Revisar os avisos no console. Mods desativados pela configuração não são necessariamente uma falha. Se o servidor cair durante o carregamento, o Nexus reconhece `Failed to setup plugin` e `Failed to boot HytaleServer`, destaca os plugins envolvidos e recomenda atualizá-los ou desativá-los. Testar novamente apenas depois de fazer backup.
+
+Na Update 8, versões antigas de `Ascendium` e `Orbis Horizon` falharam com `NoSuchFieldError` durante a validação local. Com esses plugins desativados, o servidor 0.8.1 iniciou com `QUICHE`, publicou a porta UDP `5520`, concluiu `Hytale Server Booted!` e encerrou normalmente por `/stop`.
 
 ### Hostname público alterado
 
@@ -231,6 +233,8 @@ Evitar finalizar o Java à força, desligar o computador durante salvamento ou a
 | T28 | Hytale movido para `D:\Games\Hytale` | Busca rápida encontra a instalação sem varrer o disco recursivamente |
 | T29 | Instalação fora dos caminhos conhecidos | Seletor de pasta valida a estrutura e salva o novo local |
 | T30 | Aplicativo reaberto após selecionar outra instalação | Binários, mundos e mods usam o caminho persistido |
+| T31 | Plugin falha com `Failed to setup plugin` e o boot é abortado | Interface identifica o plugin e recomenda atualizar ou desativar |
+| T32 | Servidor 0.8.1 inicia com o transporte `QUICHE` | Universo fica pronto, UDP `5520` é publicada e `/stop` conclui o encerramento |
 
 O teste externo validado teve entrada bem-sucedida do jogador remoto `GleamingFjord808` e entrada local de `Saga`, com o firewall reativado.
 

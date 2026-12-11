@@ -35,7 +35,8 @@ O MVP atual oferece:
 - encerramento de emergência de servidor externo, protegido por confirmação e aviso de salvamento;
 - links oficiais para baixar e configurar o Playit.gg;
 - execução normal do Playit.gg em segundo plano, sem uma segunda janela na barra de tarefas;
-- ícone próprio do aplicativo no executável, na janela e no atalho.
+- ícone próprio do aplicativo no executável, na janela e no atalho;
+- diagnóstico de falha de boot após atualizações do Hytale, com identificação dos mods incompatíveis citados pelo servidor.
 
 ## Primeiro uso em outro computador
 
@@ -85,10 +86,10 @@ Os arquivos `.bat` foram mantidos somente em `scripts/bootstrap/` como ferrament
 Para compilar o instalador localmente, instale o SDK .NET 10 e o Inno Setup 6 e execute:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.2.0
+powershell -ExecutionPolicy Bypass -File scripts\Build-Installer.ps1 -Version 1.2.1
 ```
 
-O executável será criado em `artifacts\installer`. Tags no formato `v1.2.0` também acionam o workflow de release do GitHub, que compila e publica o instalador automaticamente.
+O executável será criado em `artifacts\installer`. Tags no formato `v1.2.1` também acionam o workflow de release do GitHub, que compila e publica o instalador automaticamente.
 
 Enquanto o projeto não possuir um certificado de assinatura de código, o Windows pode exibir o aviso de editor desconhecido. O arquivo deve ser obtido somente desta página oficial de Releases.
 

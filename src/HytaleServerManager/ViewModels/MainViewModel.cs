@@ -24,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly ServerProcessService _processService;
     private readonly WorldDiscoveryService _worldDiscoveryService;
     private readonly HytaleInstallationService _hytaleInstallationService;
+    private readonly ServerLogDiagnostics _serverLogDiagnostics = new();
     private readonly DispatcherQueue _dispatcher;
     private readonly HashSet<string> _players = new(StringComparer.OrdinalIgnoreCase);
     private bool _serverRunning;
@@ -244,6 +245,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
 
             Notice = "Iniciando serviços...";
+            _serverLogDiagnostics.Reset();
             ApplyMemorySettings();
             if (!ServerRunning)
             {
@@ -566,6 +568,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _hytaleAuthConfirmed = true;
             Notice = "Servidor Hytale autorizado";
             RefreshSetupStatus();
+        }
+
+        var diagnostic = _serverLogDiagnostics.Analyze(line);
+        if (diagnostic is not null)
+        {
+            Notice = diagnostic.Notice;
+            if (!string.IsNullOrWhiteSpace(diagnostic.ConsoleMessage))
+            {
+                Logs.Add($"[{DateTime.Now:HH:mm:ss}] {diagnostic.ConsoleMessage}");
+                while (Logs.Count > 600) Logs.RemoveAt(0);
+            }
         }
         OnPropertyChanged(nameof(PlayerCountText));
     }
